@@ -9,16 +9,16 @@ class Bisection:
         self.mu = param_mu
         self.max_iter = max_iter
         self.error = error
-        self.left = f.x_interval[0]
-        self.right = f.x_interval[1]
+        self.left = f.intervals['x'][0]
+        self.right = f.intervals['x'][1]
         self.partition_number = partition_number
 
         self.info = []
 
     # Проверяет знаки на концах функции
     def is_valid_function(self, l, r):
-        expr1 = (self.func(l, self.mu) < 0 and self.func(r, self.mu) > 0)
-        expr2 = (self.func(l, self.mu) > 0 and self.func(r, self.mu) < 0)
+        expr1 = (self.func(x=l, mu=self.mu) < 0 and self.func(x=r, mu=self.mu) > 0)
+        expr2 = (self.func(x=l, mu=self.mu) > 0 and self.func(x=r, mu=self.mu) < 0)
 
         return expr1 or expr2 
 
@@ -72,18 +72,18 @@ class Bisection:
 
 
             #Проверка на наличие корней на границе отрезка разбиения
-            if abs(self.func(l, self.mu)) < self.error or abs(self.func(r, self.mu)) < self.error:
+            if abs(self.func(x=l, mu=self.mu)) < self.error or abs(self.func(x=r, mu=self.mu)) < self.error:
 
                 lr_arr = [l, r]
                 c = []
                 for val in lr_arr:
-                    if abs(self.func(val, self.mu)) < self.error:
+                    if abs(self.func(x=val, mu=self.mu)) < self.error:
                         c.append(val) 
 
                 for root in c:
                     if not self.is_duplicate(root):
                         d['variables'].append(root) 
-                        d['values'].append(self.func(root, self.mu))
+                        d['values'].append(self.func(x=root, mu=self.mu))
                         d['errors'].append(r - l)
                         d['iteration'].append(1)
                         d['segment'].append((l, r))
@@ -98,7 +98,7 @@ class Bisection:
 
 
                 d['variables'].append(c)
-                d['values'].append(self.func(c, self.mu))
+                d['values'].append(self.func(x=c, mu=self.mu))
                 d['errors'].append(r - l)
                 d['iteration'].append(k + 1)
                 d['segment'].append((l, r))
@@ -107,7 +107,7 @@ class Bisection:
                 if self.criterion(l, r) < self.error:
                     break 
 
-                if abs(self.func(c, self.mu)) < self.error:
+                if abs(self.func(x=c, mu=self.mu)) < self.error:
                    break
 
                 if self.sign_f(c) != self.sign_f(l):
@@ -124,14 +124,18 @@ class Bisection:
         
     # Знак функции в точке x 
     def sign_f(self, x):
-        if self.func(x, self.mu) > 0:
+        if self.func(x=x, mu=self.mu) > 0:
             return 1
-        elif self.func(x, self.mu) < 0:  
+        elif self.func(x=x, mu=self.mu) < 0:  
             return 0
 
 class Newton:
-    def __init__(self):
-        pass
+    def __init__(self, f: ParametricFunction,  max_iter: int, error: float,  param_mu=None):
+
+        self.func = f
+        self.error = error
+        self.max_iter = max_iter
+        self.mu = param_mu
 
 
 
